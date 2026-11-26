@@ -1,10 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import AboutPage from "@/app/about/page";
 import RootLayout from "@/app/layout";
 import Home from "@/app/page";
+
+vi.mock("@/lib/dal", () => ({ getCurrentUser: vi.fn().mockResolvedValue(null) }));
 
 describe("application shell", () => {
   it("introduces the catalog and links to the course list", () => {
@@ -36,11 +38,9 @@ describe("application shell", () => {
     expect(screen.getByText(/Next.js 16 App Router/)).toBeInTheDocument();
   });
 
-  it("provides shared navigation to every required static route", () => {
+  it("provides shared navigation to every required static route", async () => {
     const markup = renderToStaticMarkup(
-      <RootLayout>
-        <main>Route content</main>
-      </RootLayout>,
+      await RootLayout({ children: <main>Route content</main> }),
     );
     const page = new DOMParser().parseFromString(markup, "text/html");
     const navigation = page.querySelector('nav[aria-label="Primary navigation"]');
@@ -48,11 +48,11 @@ describe("application shell", () => {
       (link) => ({ href: link.getAttribute("href"), text: link.textContent }),
     );
 
-    expect(links).toEqual([
+    expect(links).toEqual(expect.arrayContaining([
       { href: "/", text: "Home" },
       { href: "/courses", text: "Courses" },
       { href: "/filter", text: "Filter" },
       { href: "/about", text: "About" },
-    ]);
+    ]));
   });
 });

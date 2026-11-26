@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LogIn } from "lucide-react";
+import { LogIn, UserRound } from "lucide-react";
+import { getCurrentUser } from "@/lib/dal";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
     "A Next.js course catalog for the Advanced Web Technologies semester project.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+
   return (
     <html lang="en" className="h-full font-sans antialiased">
       <body className="flex min-h-full flex-col">
@@ -27,34 +30,38 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             >
               <Link
                 href="/"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1.5 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
               >
                 Home
               </Link>
               <Link
                 href="/courses"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1.5 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
               >
                 Courses
               </Link>
               <Link
                 href="/filter"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1.5 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
               >
                 Filter
               </Link>
               <Link
                 href="/about"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1.5 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-1 text-sm font-semibold transition-colors hover:bg-white/10 sm:px-4"
               >
                 About
               </Link>
               <Link
-                href="/login"
+                href={user ? "/account" : "/login"}
                 className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-2 text-sm font-bold text-brand-strong shadow-sm transition-colors hover:bg-blue-100 active:bg-blue-200 sm:px-5 md:ml-4"
               >
-                <LogIn aria-hidden="true" className="hidden size-4 sm:block" />
-                Log in
+                {user ? (
+                  <UserRound aria-hidden="true" className="hidden size-4 sm:block" />
+                ) : (
+                  <LogIn aria-hidden="true" className="hidden size-4 sm:block" />
+                )}
+                {user ? "Account" : "Log in"}
               </Link>
             </nav>
           </div>

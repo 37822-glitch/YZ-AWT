@@ -11,14 +11,20 @@ export type CurrentUser = {
   studentId: number | null;
 };
 
-export const verifySession = cache(async (): Promise<CurrentUser> => {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await readToken();
-  if (!token) redirect("/login");
+  if (!token) return null;
   const res = await fetch(`${API_URL}/me`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
-  if (res.status === 401) redirect("/login");
+  if (res.status === 401) return null;
   if (!res.ok) throw new Error(`API error: ${res.status}`);
   return res.json();
 });
+
+export async function verifySession(): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}
